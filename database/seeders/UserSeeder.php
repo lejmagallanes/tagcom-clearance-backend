@@ -20,5 +20,16 @@ class UserSeeder extends Seeder
             'created_at' => \Carbon\Carbon::now(),
             'updated_at' =>  \Carbon\Carbon::now(),
         ]);
+
+
+        User::factory()->create([
+            'name' => 'Diane Muring',
+            'email' => 'diane@magma.co',
+            'password' => bcrypt('@MagM@123!'),
+            'created_at' => \Carbon\Carbon::now(),
+            'updated_at' =>  \Carbon\Carbon::now(),
+        ]);
+
+        
     }
 }
