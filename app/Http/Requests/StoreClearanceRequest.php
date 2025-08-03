@@ -42,8 +42,8 @@ class StoreClearanceRequest extends FormRequest
             'amount' => [
                 'required',
                 'numeric',
-                'min:0', // must be more than 0
-                'regex:/^(?!0\d)\d+(\.\d{1,2})?$/' // prevent 012 or 00.50, allows 0.50, 10, 100.99
+                'min:0',
+                'regex:/^(?!0\d)\d+(\.\d{1,2})?$/'
             ],
         ];
     }

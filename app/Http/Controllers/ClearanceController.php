@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreClearanceRequest;
+use App\Http\Requests\UpdateClearanceRequest;
 use App\Http\Resources\ClearanceResource;
 use App\Models\Clearance;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,7 @@ class ClearanceController extends Controller
      */
     public function index(Request $request)
     {
+        //format
         return ClearanceResource::collection(
             Clearance::query()->with(
                 ['createdBy:name,id', 'updatedBy:name,id']
@@ -25,8 +28,12 @@ class ClearanceController extends Controller
                     $query->where('name', 'LIKE', '%' . $request['searchKeyword'] . '%')
                         ->orWhere('age', 'LIKE', '%' . $request['searchKeyword'] . '%')
                         ->orWhere('sex', 'LIKE', $request['searchKeyword'] . '%')
-                        ->orWhere('amount', 'LIKE', '%' . $request['searchKeyword'] . '%')
-                        ->orWhere('datetime', 'LIKE', '%' . $request['searchKeyword'] . '%');
+                        ->orWhere('amount', 'LIKE', '%' . $request['searchKeyword'] . '%');
+                })
+                ->where(function ($query1) use ($request) {
+                    if ($request['date_from'] && $request['date_to']) {
+                        $query1->whereBetween('clearance.datetime', [$request['date_from'], $request['date_to']]);
+                    }
                 })
                 ->where('is_active', 1)
                 ->orderBy('id', 'desc')
@@ -76,16 +83,27 @@ class ClearanceController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateClearanceRequest $request, Clearance $clearance)
     {
-        //
+        $data = $request->validated();
+        $clearance->update(array_merge($data, [
+            'updated_by' => Auth::user()->id,
+            'datetime' => \Carbon\Carbon::parse($request['datetime'])->format('y-m-d H:i:s')
+        ]));
+        return new ClearanceResource($clearance);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Clearance $clearance)
     {
-        //
+        $doctor = Clearance::where('id', $clearance->id)->update([
+            'is_active' => 0
+        ]);
+
+        if ($doctor) {
+            return response('', 204);
+        }
     }
 }

@@ -11,7 +11,7 @@ class UpdateClearanceRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -22,7 +22,29 @@ class UpdateClearanceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'datetime' => 'required|date',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[A-Za-z\s,-]+$/'
+            ],
+            'age' => [
+                'required',
+                'integer',
+                'min:0',
+                'max:120',
+            ],
+            'sex' => [
+                'required',
+                'in:Male,Female',
+            ],
+            'amount' => [
+                'required',
+                'numeric',
+                'min:0',
+                'regex:/^(?!0\d)\d+(\.\d{1,2})?$/'
+            ],
         ];
     }
 }
