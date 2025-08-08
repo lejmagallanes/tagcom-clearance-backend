@@ -18,7 +18,6 @@ class ClearanceController extends Controller
      */
     public function index(Request $request)
     {
-        //format
         return ClearanceResource::collection(
             Clearance::query()->with(
                 ['createdBy:name,id', 'updatedBy:name,id']

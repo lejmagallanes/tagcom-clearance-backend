@@ -66,8 +66,6 @@ class ClearanceExport implements FromQuery, WithHeadings
             'Created By',
             'Updated At',
             'Updated By'
-            // 'Created By ID',
-            // 'Updated By ID'
         ];
     }
 }
